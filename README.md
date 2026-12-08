@@ -58,118 +58,173 @@ iv) Perform face detection with label in real-time video from webcam.
 
 ### I) Load and Display Images
 ```python
-plt.figure(figsize=(6, 6))
-plt.imshow(img, cmap="gray")
-plt.title("Original Image")
-plt.axis("off")
+import cv2
+import matplotlib.pyplot as plt
+```
+```python
+img1 = cv2.imread('image_01.png',0)
+img2 = cv2.imread('image_02.png',0)
+img3 = cv2.imread('image_03.png',0)
+```
+```python
+plt.figure(figsize=[20,20])
+plt.subplot(131);plt.imshow(img2,cmap='gray');plt.title("With Glass")
+```
+```python
+plt.subplot(132);plt.imshow(img1,cmap='gray');plt.title("Without sunglass")
+```
+```python
+plt.subplot(133);plt.imshow(img3,cmap='gray');plt.title("Group Photo")
+plt.show()
+```
+```python
+img1_resized = cv2.resize(img1,(1000,1000))
+img2_resized = cv2.resize(img2,(1000,1000))
+img3_resized = cv2.resize(img3,(1000,1000))
+```
+```python
+
+plt.figure(figsize=[20,20])
+plt.subplot(132);plt.imshow(img2_resized,cmap='gray');plt.title("With Glass")
+plt.subplot(133);plt.imshow(img3_resized,cmap='gray');plt.title("Group Photo")
+plt.subplot(131);plt.imshow(img1_resized,cmap='gray');plt.title("Without sunglass")
 plt.show()
 ```
 
 ### II) Load Haar Cascade Classifiers
 ```python
-# ROI by array slicing (central region; adjust the fractions as needed)
-h, w = img.shape
-y1, y2 = h // 4, 3 * h // 4
-x1, x2 = w // 4, 3 * w // 4
-roi = img[y1:y2, x1:x2]
-
-plt.figure(figsize=(6, 6))
-plt.imshow(roi, cmap="gray")
-plt.title("Extracted ROI")
-plt.axis("off")
-plt.show()
-
-print("ROI shape:", roi.shape)
+face_cascade = cv2.CascadeClassifier('./haarcascade_frontalface_default.xml')
 ```
+
+
 ### III) Perform Face Detection in Images
 ```python
-def detect_face(image, thickness=10):
-    face_img = image.copy()
-    bgr = cv2.cvtColor(image, cv2.COLOR_GRAY2BGR) if image.ndim == 2 else image
-    faces = get_faces(bgr)
-    for f in faces:
-        x, y, w, h = [int(round(v)) for v in f[:4]]
-        cv2.rectangle(face_img, (x, y), (x + w, y + h), (255, 255, 255), thickness)
-    print("Faces found:", len(faces))
+def detect_face(img):
+
+    face_img = img.copy()
+
+    face_rects = face_cascade.detectMultiScale(face_img,1.3,5) # used to find out the location for face
+
+    for (x,y,w,h) in face_rects:
+        cv2.rectangle(face_img, (x,y), (x+w, y+h), (127,0,255), 10)
     return face_img
+```
+```python
+img1_result = detect_face(img1_resized)
+img2_result = detect_face(img2_resized)
+img3_result = detect_face(img3_resized)
 
-
-result_face = detect_face(img)
-
-plt.figure(figsize=(8, 8))
-plt.imshow(result_face, cmap="gray")
-plt.title("Face Detection")
-plt.axis("off")
+plt.figure(figsize=[20,20])
+plt.subplot(131);plt.imshow(img1_result,cmap='gray');plt.title('Person(Without Glass)');
+plt.subplot(132);plt.imshow(img2_result,cmap='gray');plt.title('Person(With Glass)');
+plt.subplot(133);plt.imshow(img3_result,cmap='gray');plt.title('Group of People');
 plt.show()
+```
+```python
+img1 = cv2.imread('image_01.png')
+img2 = cv2.imread('image_02.png')
+img3 = cv2.imread('image_03.png')
+
+img1 = cv2.cvtColor(img1,cv2.COLOR_BGR2RGB)
+img2 = cv2.cvtColor(img2,cv2.COLOR_BGR2RGB)
+img3 = cv2.cvtColor(img3,cv2.COLOR_BGR2RGB)
 ```
 
 ### IV) Perform Eye Detection in Images
 ```python
-def detect_eyes(image, thickness=10):
-    eye_img = image.copy()
-    bgr = cv2.cvtColor(image, cv2.COLOR_GRAY2BGR) if image.ndim == 2 else image
-    faces = get_faces(bgr)
-    count = 0
-    for f in faces:
-        face_w = f[2]
-        half = max(int(0.14 * face_w), 6)          # half-size of each eye box
-        for (ex, ey) in (f[4:6], f[6:8]):           # right eye, left eye landmarks
-            cx, cy = int(round(ex)), int(round(ey))
-            cv2.rectangle(eye_img, (cx - half, cy - half), (cx + half, cy + half),
-                          (255, 255, 255), thickness)
-            count += 1
-    print("Eyes found:", count)
-    return eye_img
+eye_cascade = cv2.CascadeClassifier('haarcascade_eye.xml')
+```
+```python
+def detect_eye(img):
 
+    face_img = img.copy()
 
-result_eyes = detect_eyes(img)
+    face_rects = eye_cascade.detectMultiScale(face_img,1.5,5) # used to find out the location for face
 
-plt.figure(figsize=(8, 8))
-plt.imshow(result_eyes, cmap="gray")
-plt.title("Eye Detection")
-plt.axis("off")
-plt.show()
+    for (x,y,w,h) in face_rects:
+        cv2.rectangle(face_img, (x,y), (x+w, y+h), (0,255,0), 2)
+    return face_img
+```
+```python
+img1_resized = cv2.resize(img1,(600,600))
+img2_resized = cv2.resize(img2,(600,600))
+img3_resized = cv2.resize(img3,(600,600))
+```
+```python
+img1_result = detect_eye(img1_resized)
+img2_result = detect_eye(img2_resized)
+img3_result = detect_eye(img3_resized)
+
+plt.figure(figsize=[20,20])
+plt.subplot(131);plt.imshow(img1_result);plt.title('Person(Without Glass)');
+plt.subplot(132);plt.imshow(img2_result);plt.title('Person(With Glass)');
+plt.subplot(133);plt.imshow(img3_result);plt.title('Group of People');
 ```
 
 ### V) Perform Face Detection on Real-Time Webcam Video
 
 ```python
-def detect_face_video(frame):
-    faces = get_faces(frame)
-    for f in faces:
-        x, y, w, h = [int(round(v)) for v in f[:4]]
-        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 3)
-        cv2.putText(frame, f"Face {f[14]:.2f}", (x, max(y - 10, 20)),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
-    return frame
-
-
 cap = cv2.VideoCapture(0)
-if not cap.isOpened():
-    raise RuntimeError("Could not open webcam. Check that it is connected and not in use.")
 
-try:
-    while True:
-        ret, frame = cap.read()
-        if not ret:
-            print("Failed to read frame from webcam.")
-            break
+captured = False
 
-        frame = detect_face_video(frame)
-        cv2.imshow("Video Face Detection (Press ESC to exit)", frame)
+while True:
+    ret, frame = cap.read()
 
-        if cv2.waitKey(1) & 0xFF == 27:   # ESC key
-            break
-finally:
-    cap.release()
-    cv2.destroyAllWindows()
+    if not ret:
+        print("Error: Can't receive frame")
+        break
+
+    result = detect_face(frame.copy())
+
+    cv2.imshow("Face Detection Through Webcam", result)
+
+    key = cv2.waitKey(10) & 0xFF
+
+    # Press S to capture and close camera
+    if key == ord('s'):
+        cv2.imwrite("captured_photo.jpg", result)
+        print("Photo captured successfully!")
+        captured = True
+        break
+
+    # Press ESC to exit
+    elif key == 27:
+        print("Camera closed without capturing.")
+        break
+
+# Release camera and close all windows
+cap.release()
+cv2.destroyAllWindows()
+cv2.waitKey(1)
+
+# Display captured photo
+if captured:
+    img = cv2.imread("captured_photo.jpg")
+
+    plt.figure(figsize=(8, 6))
+    plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+    plt.title("Captured Photo with Face Detection")
+    plt.axis("off")
+    plt.show()
 ```
 
 
 ## OUTPUT
 
-<img width="671" height="413" alt="Screenshot 2026-12-05 135825" src="https://github.com/user-attachments/assets/9c3db975-ed3d-42db-861a-ed5882ea28d5" />
-<img width="592" height="390" alt="Screenshot 2026-12-05 135835" src="https://github.com/user-attachments/assets/988cb5f6-f382-4860-863f-fa4266b35c5e" />
-<img width="823" height="498" alt="Screenshot 2026-12-05 141309" src="https://github.com/user-attachments/assets/a5d4b0a8-2c4e-480e-a312-6dc074dde865" />
-<img width="830" height="500" alt="Screenshot 2026-12-05 141508" src="https://github.com/user-attachments/assets/592ea98b-ad2a-4f8f-9969-f0651f305793" />
-<img width="850" height="633" alt="Screenshot 2026-12-05 142143" src="https://github.com/user-attachments/assets/555d2610-6b4f-4410-974e-cf41f51dbd5f" />
+<img width="525" height="540" alt="image" src="https://github.com/user-attachments/assets/48f6f9b6-8783-4979-9a6a-f391da875cf0" />
+<br>
+<img width="273" height="293" alt="image" src="https://github.com/user-attachments/assets/7de5a559-c208-4ec0-9779-17913fdeae64" />
+<br>
+<img width="242" height="166" alt="image" src="https://github.com/user-attachments/assets/8a81affe-c51b-461e-8311-4f541c6ced3a" />
+<br>
+<img width="622" height="225" alt="image" src="https://github.com/user-attachments/assets/ede44f84-3c2c-428b-ae41-a2a2b4b1520a" />
+<br>
+<img width="617" height="218" alt="image" src="https://github.com/user-attachments/assets/edb80a63-1770-4b40-9734-5bca2410ecfe" />
+<br>
+<img width="626" height="222" alt="image" src="https://github.com/user-attachments/assets/c7332fa8-7784-4626-9849-fdf242f26d9b" />
+
+<img width="628" height="522" alt="image" src="https://github.com/user-attachments/assets/724ff1b1-26e1-4a9c-ba98-23ec5b12ed29" />
+
+
+
